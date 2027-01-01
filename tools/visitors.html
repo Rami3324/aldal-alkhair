@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>زوار الموقع | الدال على الخير</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@600&display=swap"><link rel="stylesheet" href="pages.css">
+<style>.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 28px;padding-block:28px 4px}.n b{display:block;font:600 44px/1.2 "Reem Kufi",sans-serif}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid var(--line)}td:first-child{width:42%}td:last-child{width:4em;text-align:end;font-weight:600}td i{display:block;height:12px;background:var(--link);border-radius:3px 0 0 3px}</style></head><body>
+<header><div class="w"><b><a href="index.html">الدال على الخير</a></b></div></header>
+<main><div class="top"><div class="w"><h1>زوار الموقع</h1><p class="soft">كل جهاز يُحسب مرة واحدة في اليوم، بتوقيت السعودية. الأرقام تقريبية.</p></div></div><div class="w" id="o"><p>جارٍ التحميل…</p></div></main>
+<footer><div class="w"><span>لا يُحفظ اسم الزائر ولا عنوان جهازه ولا الصفحات التي قرأها.</span></div></footer>
+<script>
+const f=n=>n.toLocaleString('ar-SA-u-nu-arab'),o=document.getElementById('o'),S={google:'بحث قوقل',search:'محركات بحث أخرى',social:'مواقع التواصل',other:'مواقع أخرى',direct:'رابط مباشر أو واتساب'};
+const N=new Intl.DisplayNames('ar',{type:'region'}),cn=c=>c==='XX'?'غير معروف':N.of(c),back=(t,i)=>new Date(Date.parse(t)-i*864e5).toISOString().slice(0,10);
+const T=(h,R)=>{const m=Math.max(1,...R.map(r=>r[1]));return `<h2>${h}</h2><table>${R.map(([a,b])=>`<tr><td>${a}</td><td>${b?`<i style="width:${b/m*100}%"></i>`:''}</td><td>${f(b)}</td></tr>`).join('')}</table>`};
+fetch('/api/visitors').then(r=>{if(!r.ok)throw 0;return r.json()}).then(({today,days})=>{
+ const D=Object.fromEntries(days.map(d=>[d.date,d])),last=k=>Array.from({length:k},(_,i)=>D[back(today,i)]?.n??0).reduce((a,b)=>a+b,0);
+ const all=k=>{const r={};for(const d of days)for(const x in d[k])r[x]=(r[x]??0)+d[k][x];return Object.entries(r).sort((a,b)=>b[1]-a[1])};
+ const dn=t=>new Date(t).toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+ o.innerHTML=`<div class="n"><div><b>${f(D[today]?.n??0)}</b>زوار اليوم</div><div><b>${f(last(7))}</b>زيارات آخر ٧ أيام</div><div><b>${f(last(30))}</b>زيارات آخر ٣٠ يومًا</div><div><b>${f(days.reduce((a,d)=>a+d.fresh,0))}</b>زوار جدد منذ البداية</div></div>`+
+ T('آخر ١٤ يومًا',Array.from({length:14},(_,i)=>{const t=back(today,i);return[dn(t),D[t]?.n??0]}))+(days.length?T('من أي دولة',all('c').slice(0,15).map(([c,n])=>[cn(c),n]))+T('كيف وصلوا',all('s').map(([s,n])=>[S[s]??S.other,n])):'')+'<p></p>';
+}).catch(()=>o.innerHTML='<p>تعذّر تحميل الأرقام. أعد فتح الصفحة بعد قليل.</p>');
+</script></body></html>

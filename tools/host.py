@@ -33,7 +33,10 @@ F='<a href="#sources">المصادر وطريقة النقل</a>'
 assert s.count(F)==2-1,s.count(F)
 s=s.replace(F,'<nav class="fl"><a href="surah/index.html">صفحات السور</a><a href="bukhari/index.html">كتب البخاري</a><a href="muslim/index.html">كتب مسلم</a><a href="#sources">المصادر</a></nav>')
 s=s.replace('footer a{color:#fff}','footer a{color:#fff}footer .fl{flex-wrap:wrap;gap:4px 8px}footer .fl a{color:#fff;text-decoration:underline}')
+s=s.replace('</body>','<script src="c.js" defer></script></body>')
 open(H+'index.html','w').write(s)
+import shutil
+for f in('c.js','visitors.html'):shutil.copy('/home/claude/src/'+f,H+f)
 css='''@font-face{font-family:Hafs;src:url(fonts/UthmanicHafs-v-3.0.ttf);font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#06191d);--ink:light-dark(#0d2b30,#e6f3f2);--soft:light-dark(#476166,#9dbcbc);--tint:light-dark(#dff0ef,#0e2d33);--line:light-dark(#bcd9d8,#24484e);--rose:light-dark(#b02a55,#ff8fae);--link:light-dark(#0a5f69,#86d5d3)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -49,7 +52,7 @@ def page(path,title,desc,h1,sub,body,app):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Naskh+Arabic&family=Reem+Kufi:wght@600&display=swap"><link rel="stylesheet" href="../pages.css"></head><body>
 <header><div class="w"><b><a href="../index.html">الدال على الخير</a></b><a href="../surah/index.html">القرآن</a><a href="../bukhari/index.html">البخاري</a><a href="../muslim/index.html">مسلم</a><a href="../index.html#fatwa">الفتاوى</a><a href="../index.html#live">البث المباشر</a></div></header>
 <main><div class="top"><div class="w"><h1>{e(h1)}</h1><p class="soft">{sub} <a href="../index.html#{app}">افتحها في صفحة البحث</a></p></div></div><div class="w">{body}</div></main>
-<footer><div class="w"><span>الدال على الخير: أعدّه فاعل خير. موقع مستقل ينقل ولا يفتي.</span><a href="../index.html#sources">المصادر</a></div></footer></body></html>''')
+<footer><div class="w"><span>الدال على الخير: أعدّه فاعل خير. موقع مستقل ينقل ولا يفتي.</span><a href="../index.html#sources">المصادر</a></div></footer><script src="../c.js" defer></script></body></html>''')
 nav=lambda p,n:'<div class="pn">'+(f'<a href="{p[0]}.html">السابق: {e(p[1])}</a>' if p else '<span></span>')+(f'<a href="{n[0]}.html">التالي: {e(n[1])}</a>' if n else '')+'</div>'
 Q=D['quran'];M={x['id']:x['t'] for x in D['muyassar']};bs=Q[0]['a'][0][0]
 for i,x in enumerate(Q):

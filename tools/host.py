@@ -36,7 +36,7 @@ s=s.replace('footer a{color:#fff}','footer a{color:#fff}footer .fl{flex-wrap:wra
 s=s.replace('</body>','<script src="c.js" defer></script></body>')
 open(H+'index.html','w').write(s)
 import shutil
-for f in('c.js','visitors.html'):shutil.copy('/home/claude/src/'+f,H+f)
+for f in('c.js','s.js','og.jpg','visitors.html'):shutil.copy('/home/claude/src/'+f,H+f)
 css='''@font-face{font-family:Hafs;src:url(fonts/UthmanicHafs-v-3.0.ttf);font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#06191d);--ink:light-dark(#0d2b30,#e6f3f2);--soft:light-dark(#476166,#9dbcbc);--tint:light-dark(#dff0ef,#0e2d33);--line:light-dark(#bcd9d8,#24484e);--rose:light-dark(#b02a55,#ff8fae);--link:light-dark(#0a5f69,#86d5d3)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -44,15 +44,17 @@ css='''@font-face{font-family:Hafs;src:url(fonts/UthmanicHafs-v-3.0.ttf);font-di
 .top{background:var(--tint);padding-block:24px}h1,h2{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.3;margin:0}h1{font-size:clamp(28px,5vw,42px)}h2{font-size:26px;margin:36px 0 8px}a{color:var(--link)}.soft{color:var(--soft);margin:6px 0 0}
 .q{font:31px/2.15 Hafs,"Noto Naskh Arabic",serif;text-align:justify;margin:24px 0}.q.c{text-align:center;margin-bottom:0}i{font-style:normal;color:var(--rose)}
 article{border-bottom:1px solid var(--line);padding:18px 0}article:target{background:var(--tint)}article b{color:var(--rose);font:600 19px "Reem Kufi",sans-serif}article p{font:20px/2.1 "Noto Naskh Arabic",serif;margin:6px 0 0;white-space:pre-line}article .a{font:26px/2.1 Hafs,serif}
-.pn{display:flex;justify-content:space-between;gap:16px;padding-block:24px}ul{list-style:none;padding:0;columns:3 230px;column-gap:32px}li{border-bottom:1px solid var(--line);break-inside:avoid;padding:8px 0}li a{text-decoration:none}'''
+.pn{display:flex;justify-content:space-between;gap:16px;padding-block:24px}ul{list-style:none;padding:0;columns:3 230px;column-gap:32px}li{border-bottom:1px solid var(--line);break-inside:avoid;padding:8px 0}li a{text-decoration:none}.sh{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:15px;text-decoration:none;background:var(--bg)}article .sh{float:left}article p{clear:both}article:target{scroll-margin-top:16px}.q span:target{background:var(--tint);border-radius:8px}'''
 open(H+'pages.css','w').write(css)
+from urllib.parse import quote
+wa=lambda h,p:f'<p style="margin:14px 0 0"><a class="sh" target="_blank" rel="noopener" href="https://wa.me/?text={quote(h+chr(10)+"https://aldal-alkhair.netlify.app/"+p[:-5])}">إرسال السورة بالواتساب</a></p>'
 def page(path,title,desc,h1,sub,body,app):
   open(H+path,'w').write(f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Naskh+Arabic&family=Reem+Kufi:wght@600&display=swap"><link rel="stylesheet" href="../pages.css"></head><body>
 <header><div class="w"><b><a href="../index.html">الدال على الخير</a></b><a href="../surah/index.html">القرآن</a><a href="../bukhari/index.html">البخاري</a><a href="../muslim/index.html">مسلم</a><a href="../index.html#fatwa">الفتاوى</a><a href="../index.html#live">البث المباشر</a></div></header>
-<main><div class="top"><div class="w"><h1>{e(h1)}</h1><p class="soft">{sub} <a href="../index.html#{app}">افتحها في صفحة البحث</a></p></div></div><div class="w">{body}</div></main>
-<footer><div class="w"><span>الدال على الخير: أعدّه فاعل خير. موقع مستقل ينقل ولا يفتي.</span><a href="../index.html#sources">المصادر</a></div></footer><script src="../c.js" defer></script></body></html>''')
+<main><div class="top"><div class="w"><h1>{e(h1)}</h1><p class="soft">{sub} <a href="../index.html#{app}">افتحها في صفحة البحث</a></p>{wa(h1,path) if path[:2]=="su" and "index" not in path else ""}</div></div><div class="w">{body}</div></main>
+<footer><div class="w"><span>الدال على الخير: أعدّه فاعل خير. موقع مستقل ينقل ولا يفتي.</span><a href="../index.html#sources">المصادر</a></div></footer><script src="../c.js" defer></script>{'<script src="../s.js" defer></script>' if path[0] in "bm" and "index" not in path else ""}</body></html>''')
 nav=lambda p,n:'<div class="pn">'+(f'<a href="{p[0]}.html">السابق: {e(p[1])}</a>' if p else '<span></span>')+(f'<a href="{n[0]}.html">التالي: {e(n[1])}</a>' if n else '')+'</div>'
 Q=D['quran'];M={x['id']:x['t'] for x in D['muyassar']};bs=Q[0]['a'][0][0]
 for i,x in enumerate(Q):
@@ -87,7 +89,10 @@ for f in ['index.html']+[f'{d}/index.html' for d in('surah','bukhari','muslim')]
   u=BASE+'/'+(f[:-10] if f.endswith('index.html') else f[:-5]);urls.append(u)
   t=open(H+f).read();add=f'<link rel="canonical" href="{u}">'
   if f=='index.html' and TOKEN: add+=f'<meta name="google-site-verification" content="{e(TOKEN)}">'
+  T=re.search('<title>(.*?)</title>',t)[1];d=re.search('<meta name="description" content="(.*?)"',t)[1]
+  add+=f'<meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="الدال على الخير"><meta property="og:title" content="{T}"><meta property="og:description" content="{d}"><meta property="og:url" content="{u}"><meta property="og:image" content="{BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
   i=t.index('</title>')+8;open(H+f,'w').write(t[:i]+add+t[i:])
 open(H+'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+'\n'.join(f'<url><loc>{u}</loc></url>' for u in urls)+'\n</urlset>\n')
 open(H+'robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 print(len(urls),'urls')
+K=open('/home/claude/src/indexnow.key').read().strip();open(H+K+'.txt','w').write(K) # proves ownership to Bing and other IndexNow engines

@@ -94,10 +94,10 @@ header b{flex:none}@media(max-width:700px){header .wrap{flex-wrap:wrap;padding-t
 </style>
 <section id="v-quran" hidden><div class="bar"><div class="wrap"><h1 id="q-title">القرآن الكريم</h1><div class="row"><select id="q-s" aria-label="السورة"></select><button id="q-prev">السابقة</button><button id="q-next">التالية</button><button id="q-minus" aria-label="تصغير الخط">أ−</button><button id="q-plus" aria-label="تكبير الخط">أ+</button><form class="row" id="f-q"><input id="q-q" type="search" placeholder="بحث في القرآن" aria-label="بحث في القرآن"><button class="go">بحث</button></form></div><p class="soft" style="margin-top:10px">اضغط على أي آية لقراءة تفسيرها.</p></div></div>
 <div class="wrap read" id="q-read"><div><div id="mushaf"></div><div id="q-hits"></div></div>
-<aside id="taf" hidden aria-label="التفسير"><div class="row"><h3 id="t-ref" style="flex:1"></h3><button id="t-x">إغلاق</button></div><p class="q" id="t-ay"></p><div class="row tabs"><button data-t="muyassar">التفسير الميسر</button><button data-t="saadi">تفسير السعدي</button></div><div class="t" id="t-txt"></div><div class="row" style="margin-top:14px"><button id="t-prev">الآية السابقة</button><button id="t-next">الآية التالية</button><button id="t-copy">نسخ الآية</button></div></aside></div></section>
+<aside id="taf" hidden aria-label="التفسير"><div class="row"><h3 id="t-ref" style="flex:1"></h3><button id="t-x">إغلاق</button></div><p class="q" id="t-ay"></p><div class="row tabs"><button data-t="muyassar">التفسير الميسر</button><button data-t="saadi">تفسير السعدي</button></div><div class="t" id="t-txt"></div><div class="row" style="margin-top:14px"><button id="t-prev">الآية السابقة</button><button id="t-next">الآية التالية</button><button id="t-copy">نسخ الآية</button><button id="t-wa" class="go">إرسال بالواتساب</button></div></aside></div></section>
 
 <style>
-.had{border-bottom:1px solid var(--line);padding:22px 0;max-width:900px}.had .m{display:flex;gap:12px;align-items:center;justify-content:space-between}.had b{color:var(--rose);font:600 20px "Reem Kufi",sans-serif}.had p{font:20px/2.1 "Noto Naskh Arabic",serif;margin-top:8px}.had button{font-size:14px}.had.on{background:var(--tint);padding-inline:16px}.had small{font-size:14px;color:var(--soft)}
+.had{border-bottom:1px solid var(--line);padding:22px 0;max-width:900px}.had .m{display:flex;gap:12px;align-items:center;justify-content:space-between}.had b{color:var(--rose);font:600 20px "Reem Kufi",sans-serif}.had p{font:20px/2.1 "Noto Naskh Arabic",serif;margin-top:8px}.had button{font-size:14px}.sb{display:flex;flex-wrap:wrap;gap:8px;justify-content:end}.had.on{background:var(--tint);padding-inline:16px}.had small{font-size:14px;color:var(--soft)}
 .books{columns:3 260px;column-gap:36px}.books a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;break-inside:avoid}.books a:hover{color:var(--rose)}.books span{color:var(--soft)}
 </style>
 <section id="v-hadith" hidden><div class="bar"><div class="wrap"><h1 id="h-title"></h1><div class="row"><select id="h-s" aria-label="الكتاب"></select><form class="row" id="f-n" style="flex:0 1 230px"><input id="h-n" inputmode="numeric" placeholder="رقم الحديث" aria-label="رقم الحديث"><button>انتقال</button></form><form class="row" id="f-h"><input id="h-q" type="search" placeholder="بحث في الكتاب كله" aria-label="بحث في الأحاديث"><button class="go">بحث</button></form></div></div></div><div class="wrap band" id="h-out"></div></section>
@@ -138,6 +138,8 @@ function load(f,out){ // one download per file, with visible progress
 }
 const fail=el=>{el.textContent='تعذّر تحميل النص. تحقق من الاتصال ثم أعد فتح الصفحة.'};
 const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='تم النسخ'}catch{b.textContent='تعذّر النسخ'}setTimeout(()=>b.textContent=o,1500)};
+
+const SITE='https://aldal-alkhair.netlify.app/',wa=t=>open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');
 
 /* live */
 const TV={makkah:['المسجد الحرام','قناة القرآن الكريم','UCos52azQNBgW63_9uDJoPDA','https://www.youtube.com/@SaudiQuranTv/live'],madinah:['المسجد النبوي','قناة السنة النبوية','UCROKYPep-UuODNwyipe6JMw','https://www.youtube.com/@SaudiSunnahTv/live']};
@@ -186,6 +188,7 @@ $('q-s').onchange=e=>location.hash='#quran-'+e.target.value;$('q-prev').onclick=
 $('q-plus').onclick=()=>setSize(3);$('q-minus').onclick=()=>setSize(-3);
 $('t-x').onclick=closeT;$('t-prev').onclick=()=>goA(A-1);$('t-next').onclick=()=>goA(A+1);
 $('t-copy').onclick=e=>copy(e.target,`﴿${Q[S-1].a[A-1][0]}﴾ [${Q[S-1].name}: ${ar(A)}]`);
+$('t-wa').onclick=()=>{const x=Q[S-1],v=x.a[A-1][0];wa((v.length<500?`﴿${v}﴾\n`:'')+`سورة ${x.name}، الآية ${ar(A)}\n${SITE}surah/${S}#a${A}`)};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T=b.dataset.t;store('taf',T);openT(A)});
 $('f-q').onsubmit=e=>{e.preventDefault();quranSearch($('q-q').value)};
 
@@ -196,7 +199,7 @@ let B='',token=0,shown=[],at=0;
 const part=(b,c)=>BK[b][1].findIndex(r=>c>=r[0]&&c<=r[1])+1;
 const all=async(b,o)=>(await Promise.all([1,2,3,4].map(p=>load(b+'-'+p,o)))).flat();
 function bar(b,c){if(B!==b){B=b;$('h-s').innerHTML='<option value="">كل الكتب</option>'+IDX[b].map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');$('h-q').value=$('h-n').value=''}$('h-s').value=c??'';$('h-title').textContent=BK[b][0]+(c!=null?'، '+IDX[b].find(x=>x[0]===c)[1]:'')}
-const card=({c,i,h,n})=>`<article class="had" id="h${c}-${i}"><div class="m"><b>${h[0]?'حديث '+ar(h[0]):'بلا رقم'}</b><button data-c="${c}" data-i="${i}">نسخ</button></div>${n?`<small>${esc(n)}</small>`:''}<p>${esc(h[1])}</p></article>`;
+const card=({c,i,h,n})=>`<article class="had" id="h${c}-${i}"><div class="m"><b>${h[0]?'حديث '+ar(h[0]):'بلا رقم'}</b><span class="sb"><button data-c="${c}" data-i="${i}">نسخ</button><button data-w data-c="${c}" data-i="${i}">إرسال بالواتساب</button></span></div>${n?`<small>${esc(n)}</small>`:''}<p>${esc(h[1])}</p></article>`;
 function more(n=25){$('h-more')?.remove();const o=$('h-out');o.insertAdjacentHTML('beforeend',shown.slice(at,at+n).map(card).join(''));at+=n;if(at<shown.length){o.insertAdjacentHTML('beforeend','<button id="h-more" class="go" style="margin-top:22px">عرض المزيد</button>');$('h-more').onclick=()=>more()}}
 async function hadith(b,c,i){const o=$('h-out'),t=++token;bar(b,c);
   if(c==null){o.innerHTML='<div class="books">'+IDX[b].map(x=>`<a href="#${b}-${x[0]}">${esc(x[1])}<span>${ar(x[2])}</span></a>`).join('')+'</div>';return}
@@ -215,7 +218,7 @@ $('f-n').onsubmit=async e=>{e.preventDefault();const b=B,o=$('h-out'),n=+$('h-n'
   const max=b==='bukhari'?7563:3033;if(n>max){token++;o.innerHTML=`<p>آخر رقم في ${BK[b][0]} هو ${ar(max)}.</p>`;return}
   const r=f||lo;if(!r){token++;o.textContent='لا يوجد حديث بهذا الرقم.';return}
   await hadith(b,r[0],r[1]);if(!f)$('h'+r[0]+'-'+r[1])?.insertAdjacentHTML('afterbegin',`<small>الرقم ${ar(n)} لا يرد منفردًا في هذه النسخة، وهذا أقرب حديث قبله.</small>`)};
-$('h-out').onclick=e=>{const b=e.target.closest('[data-c]');if(b){const x=shown.find(x=>x.c==b.dataset.c&&x.i==b.dataset.i);copy(b,x.h[1]+`\n[${BK[B][0]}${x.h[0]?'، حديث '+ar(x.h[0]):''}]`)}};
+$('h-out').onclick=e=>{const b=e.target.closest('[data-c]');if(b){const x=shown.find(x=>x.c==b.dataset.c&&x.i==b.dataset.i);if('w' in b.dataset)return wa(`${BK[B][0]}، ${IDX[B].find(z=>z[0]===x.c)[1]}${x.h[0]?'، حديث '+ar(x.h[0]):''}\n${SITE}${B}/${x.c}#h${x.i}`);copy(b,x.h[1]+`\n[${BK[B][0]}${x.h[0]?'، حديث '+ar(x.h[0]):''}]`)}};
 
 /* fatwa index: label and category number on binbaz.org.sa */
 const CAT=`#العبادات:8
